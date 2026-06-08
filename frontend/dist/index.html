@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/oneok-logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ONEOK Document Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              oneok: {
+                DEFAULT: "#003594",
+                dark: "#002469",
+                light: "#1d4ed8",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html, body, #root { height: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        background: #f8fafc;
+        margin: 0;
+      }
+      #boot-fallback { padding: 24px; font-family: monospace; white-space: pre-wrap; color: #b91c1c; }
+    </style>
+    <script>
+      // Surface bootstrap errors directly to the page so blank-screen issues are debuggable.
+      window.addEventListener("error", (e) => {
+        const root = document.getElementById("root");
+        if (root && !root.firstChild) {
+          root.innerHTML = '<div id="boot-fallback">Boot error: ' +
+            (e.message || String(e.error)) +
+            (e.filename ? "\n  " + e.filename + ":" + e.lineno + ":" + e.colno : "") +
+            "</div>";
+        }
+      });
+      window.addEventListener("unhandledrejection", (e) => {
+        const root = document.getElementById("root");
+        if (root && !root.firstChild) {
+          root.innerHTML = '<div id="boot-fallback">Unhandled promise rejection: ' +
+            (e.reason && e.reason.message || String(e.reason)) + "</div>";
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="/assets/vendor/react.production.min.js"></script>
+    <script src="/assets/vendor/react-dom.production.min.js"></script>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

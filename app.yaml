@@ -1,0 +1,18 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+env:
+  - name: PGHOST
+    value: "ep-dawn-butterfly-d2ax42l4.database.us-east-1.cloud.databricks.com"
+  - name: PGPORT
+    value: "5432"
+  - name: PGDATABASE
+    value: "chatapp"
+  - name: LAKEBASE_ENDPOINT_PATH
+    value: "projects/onk-docs-chat/branches/production/endpoints/primary"
