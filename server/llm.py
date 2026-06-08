@@ -15,11 +15,10 @@ import aiohttp
 from server.config import IS_DATABRICKS_APP, LOCAL_CLI_PROFILE
 
 EMBEDDING_ENDPOINT = "databricks-bge-large-en"
-# Beta Unity AI Gateway endpoint (separate from serving endpoints) — provides
-# guardrails, rate limits, usage tracking, and routing across providers.
-# Queried via /ai-gateway/mlflow/v1/chat/completions with the model name in the body.
-DEFAULT_CHAT_MODEL = "onk_docs_chat_gateway"
-AI_GATEWAY_BASE_PATH = "/ai-gateway/mlflow/v1"
+# Pay-per-token Foundation Model chat endpoint. Queried directly via
+# /serving-endpoints/{name}/invocations with an OpenAI-style body — the same
+# shape used for embeddings above.
+DEFAULT_CHAT_MODEL = "databricks-claude-sonnet-4-6"
 
 # Cache the workspace token briefly so we don't re-mint on every request.
 _TOKEN_CACHE: dict[str, float | str | None] = {"token": None, "minted_at": 0.0}
@@ -145,15 +144,14 @@ async def chat_completion(
             "Cannot reach Foundation Model API: missing host or token. "
             "Check DATABRICKS_HOST and SDK auth."
         )
-    # Beta Unity AI Gateway uses an OpenAI-style URL + model name in body
-    # (not the legacy /serving-endpoints/{name}/invocations shape).
-    url = f"{host}{AI_GATEWAY_BASE_PATH}/chat/completions"
+    # Call the serving endpoint directly with an OpenAI-style body. The model
+    # name lives in the URL, not the payload.
+    url = f"{host}/serving-endpoints/{model}/invocations"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
     payload = {
-        "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
